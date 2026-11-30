@@ -3,6 +3,7 @@ import {
   ReferenceTo,
   SanitySchema,
 } from "../schemas/nextjs-sanity-fe";
+import { undefined } from "zod";
 
 export class MockFactory {
   // Common helpers:
@@ -59,6 +60,7 @@ export class MockFactory {
       categories: [],
       images: [],
       description: [],
+      customPortableText: [],
       ...data,
     } satisfies Required<SanitySchema.Product>;
   }
@@ -107,10 +109,19 @@ export class MockFactory {
       asset: this.reference({ _id: "mock-image-id" }),
       hotspot: {
         _type: "sanity.imageHotspot",
+        x: 0,
+        y: 0,
+        height: 0,
+        width: 0,
       },
       crop: {
         _type: "sanity.imageCrop",
+        top: 0,
+        bottom: 0,
+        left: 0,
+        right: 0,
       },
+      media: undefined,
       ...data,
     } satisfies Required<SanitySchema.ProductImage>;
   }
@@ -151,9 +162,7 @@ export class MockFactory {
       _key: "",
       children: [{ _type: "span", _key: "", text: "", marks: [] }],
       markDefs: [],
-      style: undefined,
-      listItem: undefined,
-      level: undefined,
+      style: "normal",
       ...data,
     };
   }

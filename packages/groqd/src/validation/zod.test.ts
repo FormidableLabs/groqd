@@ -256,7 +256,7 @@ describe("with z", () => {
     it("should accept custom markDefs with an explicit parser", () => {
       const blocks = q.star.filterByType("product").project((sub) => ({
         description: sub.field(
-          "description[]",
+          "customPortableText[]",
           qWithZod
             .contentBlocks({
               markDefs: qWithZod.object({
@@ -287,7 +287,7 @@ describe("with z", () => {
     it.skip("should accept custom markDefs with a projection fragment", () => {
       // const blocks = q.star.filterByType("product").project((sub) => ({
       //   description: sub.field(
-      //     "description[]",
+      //     "customPortableText[]",
       //     qWithZod
       //       .contentBlocks({
       //         markDefs: q.fragmentForType<"customMark">().project({
@@ -300,7 +300,7 @@ describe("with z", () => {
       // }));
       //
       // type Result = InferResultItem<typeof blocks>;
-      // type Description = NonNullable<Result["description"]>;
+      // type Blocks = NonNullable<Result["customPortableText"]>;
       // type MarkDefs = NonNullable<Description[number]["markDefs"]>;
       // expectTypeOf<MarkDefs>().toEqualTypeOf<
       //   Array<{

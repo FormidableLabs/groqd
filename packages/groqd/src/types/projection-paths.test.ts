@@ -254,17 +254,20 @@ describe("ProjectionPathEntries", () => {
   });
 
   describe("built-in types should not be deeply parsed", () => {
-    type Block = SanitySchema.Description[number];
+    type DefaultBlock = SanitySchema.Description[number];
+    type CustomBlock = NonNullable<
+      SanitySchema.Product["customPortableText"]
+    >[number];
     type Reference = NonNullable<SanitySchema.Variant["flavour"]>[number];
     type Example = {
-      blocks: Block[];
+      blocks: DefaultBlock[];
       ref: Reference;
       optionalRef?: Reference;
       deep: { foo: "bar" };
     };
     it("should not show deep results for built-in types", () => {
       expectTypeOf<ProjectionPathEntries<Example>>().toEqualTypeOf<{
-        "blocks[]": Block[];
+        "blocks[]": DefaultBlock[];
         ref: Reference;
         optionalRef: Reference | null;
         deep: Example["deep"];
@@ -272,20 +275,20 @@ describe("ProjectionPathEntries", () => {
       }>();
     });
     describe("when at the top level", () => {
-      it("should show deep results for a 'block'", () => {
-        type Actual = ProjectionPathEntries<Block>;
+      it("should show deep results for a default 'block'", () => {
+        type Actual = ProjectionPathEntries<DefaultBlock>;
         type Expected = {
           _type: "block";
           _key: string;
-          style: UndefinedToNull<Block["style"]>;
-          level: UndefinedToNull<Block["level"]>;
-          listItem: UndefinedToNull<Block["listItem"]>;
-          "children[]": UndefinedToNull<Block["children"]>;
+          style: UndefinedToNull<DefaultBlock["style"]>;
+          level: UndefinedToNull<DefaultBlock["level"]>;
+          listItem: UndefinedToNull<DefaultBlock["listItem"]>;
+          "children[]": UndefinedToNull<DefaultBlock["children"]>;
           "children[]._type": null | Array<"span">;
           "children[]._key": null | Array<string>;
           "children[].text": null | Array<string | null>;
           "children[].marks[]": null | Array<string[] | null>;
-          "markDefs[]": UndefinedToNull<Block["markDefs"]>;
+          "markDefs[]": UndefinedToNull<DefaultBlock["markDefs"]>;
           "markDefs[]._type": null | Array<"link">;
           "markDefs[]._key": null | Array<string>;
           "markDefs[].href": null | Array<string | null>;
@@ -293,6 +296,31 @@ describe("ProjectionPathEntries", () => {
 
         expectTypeOf<Actual>().toEqualTypeOf<Expected>();
       });
+
+      it("should show deep results for custom markDefs", () => {
+        type Actual = ProjectionPathEntries<CustomBlock>;
+        type Expected = {
+          _type: "block";
+          _key: string;
+          style: UndefinedToNull<DefaultBlock["style"]>;
+          level: UndefinedToNull<DefaultBlock["level"]>;
+          listItem: UndefinedToNull<DefaultBlock["listItem"]>;
+          "children[]": UndefinedToNull<DefaultBlock["children"]>;
+          "children[]._type": null | Array<"span">;
+          "children[]._key": null | Array<string>;
+          "children[].text": null | Array<string | null>;
+          "children[].marks[]": null | Array<string[] | null>;
+          "markDefs[]": Array<
+            { _key: string } & SanitySchema.CustomMark
+          > | null;
+          "markDefs[]._type": null | Array<"customMark">;
+          "markDefs[]._key": null | Array<string>;
+          "markDefs[].options": null | Array<"yes" | "no">;
+        };
+
+        expectTypeOf<Actual>().toEqualTypeOf<Expected>();
+      });
+
       it("should show deep results for a 'reference'", () => {
         type Actual = ProjectionPathEntries<Reference>;
         type Expected = {

@@ -508,7 +508,7 @@ describe("project (object projections)", () => {
         Array<{
           name: string;
           slug: string;
-          images: Array<string | null> | null;
+          images: string[] | null;
         }>
       >();
     });

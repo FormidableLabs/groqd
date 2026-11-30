@@ -49,7 +49,9 @@ describe("asCombined", () => {
       | "description"
       | "images"
     >();
-    expectTypeOf<ProductOnly>().toEqualTypeOf<"categories" | "variants">();
+    expectTypeOf<ProductOnly>().toEqualTypeOf<
+      "categories" | "variants" | "customPortableText"
+    >();
     expectTypeOf<VariantOnly>().toEqualTypeOf<
       "id" | "msrp" | "price" | "flavour" | "style"
     >();
