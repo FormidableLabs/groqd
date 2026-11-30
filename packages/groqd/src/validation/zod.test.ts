@@ -252,5 +252,40 @@ describe("with z", () => {
         InferResultItem<typeof blocks>["description"]
       >().toMatchTypeOf<null | SanityContentBlocks>();
     });
+
+    it("should accept custom markDefs", () => {
+      const blocks = q.star.filterByType("product").project((sub) => ({
+        description: sub.field(
+          "description[]",
+          qWithZod
+            .contentBlocks({
+              // markDefs: q.fragmentForType<"customMark">().project({
+              //   _type: true,
+              //   options: true,
+              // }),
+              markDefs: qWithZod.object({
+                _type: qWithZod.string(),
+                _key: qWithZod.string(),
+                options: qWithZod.union([
+                  qWithZod.literal("yes"),
+                  qWithZod.literal("no"),
+                ]),
+              }),
+            })
+            .nullable()
+        ),
+      }));
+
+      type Result = InferResultItem<typeof blocks>;
+      type Description = NonNullable<Result["description"]>;
+      type MarkDefs = NonNullable<Description[number]["markDefs"]>;
+      expectTypeOf<MarkDefs>().toEqualTypeOf<
+        Array<{
+          _type: string;
+          _key: string;
+          options: "yes" | "no";
+        }>
+      >();
+    });
   });
 });
