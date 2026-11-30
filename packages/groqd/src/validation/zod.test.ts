@@ -253,16 +253,12 @@ describe("with z", () => {
       >().toMatchTypeOf<null | SanityContentBlocks>();
     });
 
-    it("should accept custom markDefs", () => {
+    it("should accept custom markDefs with an explicit parser", () => {
       const blocks = q.star.filterByType("product").project((sub) => ({
         description: sub.field(
           "description[]",
           qWithZod
             .contentBlocks({
-              // markDefs: q.fragmentForType<"customMark">().project({
-              //   _type: true,
-              //   options: true,
-              // }),
               markDefs: qWithZod.object({
                 _type: qWithZod.string(),
                 _key: qWithZod.string(),
@@ -286,6 +282,33 @@ describe("with z", () => {
           options: "yes" | "no";
         }>
       >();
+    });
+
+    it.skip("should accept custom markDefs with a projection fragment", () => {
+      // const blocks = q.star.filterByType("product").project((sub) => ({
+      //   description: sub.field(
+      //     "description[]",
+      //     qWithZod
+      //       .contentBlocks({
+      //         markDefs: q.fragmentForType<"customMark">().project({
+      //           _type: true,
+      //           options: true,
+      //         }),
+      //       })
+      //       .nullable()
+      //   ),
+      // }));
+      //
+      // type Result = InferResultItem<typeof blocks>;
+      // type Description = NonNullable<Result["description"]>;
+      // type MarkDefs = NonNullable<Description[number]["markDefs"]>;
+      // expectTypeOf<MarkDefs>().toEqualTypeOf<
+      //   Array<{
+      //     _type: string;
+      //     _key: string;
+      //     options: "yes" | "no";
+      //   }>
+      // >();
     });
   });
 });
