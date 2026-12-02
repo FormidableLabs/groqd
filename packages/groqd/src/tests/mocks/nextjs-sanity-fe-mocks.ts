@@ -170,6 +170,7 @@ export class MockFactory {
   // Entire datasets:
   generateSeedData(data: {
     categories?: SanitySchema.Category[];
+    flavours?: SanitySchema.Flavour[];
     variants?: SanitySchema.Variant[];
     products?: SanitySchema.Product[];
     extraData?: Array<object>;
@@ -179,20 +180,32 @@ export class MockFactory {
       categories = this.array(2, (i) =>
         this.category({ name: `Category ${i}` })
       ),
-      variants = this.array(2, (i) => this.variant({ name: `Variant ${i}` })),
+      flavours = this.array(2, (i) => this.flavour({ name: `Flavour ${i}` })),
+      variants = this.array(2, (i) =>
+        this.variant({
+          name: `Variant ${i}`,
+          flavour: flavours.map((f) => this.reference(f)),
+        })
+      ),
       products = this.array(2, (i) =>
         this.product({
           name: `Product ${i}`,
           categories: categories.map((c) => this.reference(c)),
-          variants: variants.map((c) => this.reference(c)),
+          variants: variants.map((v) => this.reference(v)),
         })
       ),
       extraData = [],
     } = data;
 
-    const datalake = [...products, ...categories, ...variants, ...extraData];
+    const datalake = [
+      ...products,
+      ...categories,
+      ...variants,
+      ...flavours,
+      ...extraData,
+    ];
 
-    return { products, categories, variants, datalake };
+    return { products, categories, variants, flavours, datalake };
   }
 }
 
