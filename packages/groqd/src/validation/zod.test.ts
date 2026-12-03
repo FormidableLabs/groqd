@@ -8,7 +8,7 @@ import { SchemaConfig, z } from "../tests/schemas/nextjs-sanity-fe";
 import { mock } from "../tests/mocks/nextjs-sanity-fe-mocks";
 import { executeBuilder } from "../tests/mocks/executeQuery";
 import { TypeMismatchError } from "../types/type-mismatch-error";
-import { SanityContentBlocks } from "./content-blocks";
+import { SanityContentBlock, SanityContentBlocks } from "./content-blocks";
 
 const q = createGroqBuilderLite<SchemaConfig>({ indent: "" });
 
@@ -238,51 +238,71 @@ describe("with z", () => {
       expectTypeOf<Description>().toEqualTypeOf<null | SanityContentBlocks>();
     });
 
-    // it("can be queried conditionally based on type", () => {
-    //   const blocks = qWithZod.star.filterByType("product").project((sub) => ({
-    //     description: sub.field("description[]").project((desc) => ({
-    //       ...desc.conditionalByType({
-    //         block: {
-    //           "...": true,
-    //         },
-    //       }),
-    //     })),
-    //   }));
-    //   expectTypeOf<
-    //     InferResultItem<typeof blocks>["description"]
-    //   >().toMatchTypeOf<null | SanityContentBlocks>();
-    // });
+    it("should accept a custom parser for markDefs", () => {
+      const builder = qWithZod.star.filterByType("product").project((sub) => ({
+        portableText: sub
+          .field("customPortableText[]")
+          .project((desc) => ({
+            ...desc.conditionalByType({
+              block: {
+                "...": qWithZod.contentBlock({
+                  markDefs: qWithZod.union([
+                    qWithZod.object({
+                      _type: qWithZod.literal("customMark"),
+                      _key: qWithZod.string(),
+                      options: qWithZod.union([
+                        qWithZod.literal("yes"),
+                        qWithZod.literal("no"),
+                      ]),
+                    }),
+                    qWithZod.object({
+                      _key: qWithZod.string(),
+                      _type: qWithZod.literal("siteLink"),
+                      type: qWithZod.union([
+                        qWithZod.literal("internal"),
+                        qWithZod.literal("external"),
+                      ]),
+                    }),
+                  ]),
+                }),
+              },
+              superImage: qWithZod
+                .fragmentForType<"superImage">()
+                .project((sub) => ({
+                  url: sub.field("image.asset").deref().field("url"),
+                  alt: true,
+                  caption: true,
+                })),
+            }),
+          }))
+          .nullable(true),
+      }));
 
-    // it("should accept custom markDefs with an explicit parser", () => {
-    //   const blocks = q.star.filterByType("product").project((sub) => ({
-    //     description: sub.field(
-    //       "customPortableText[]",
-    //       qWithZod
-    //         .contentBlock({
-    //           markDefs: qWithZod.object({
-    //             _type: qWithZod.string(),
-    //             _key: qWithZod.string(),
-    //             options: qWithZod.union([
-    //               qWithZod.literal("yes"),
-    //               qWithZod.literal("no"),
-    //             ]),
-    //           }),
-    //         })
-    //         .nullable()
-    //     ),
-    //   }));
-    //
-    //   type Result = InferResultItem<typeof blocks>;
-    //   type Description = NonNullable<Result["description"]>;
-    //   type MarkDefs = NonNullable<Description[number]["markDefs"]>;
-    //   expectTypeOf<MarkDefs>().toEqualTypeOf<
-    //     Array<{
-    //       _type: string;
-    //       _key: string;
-    //       options: "yes" | "no";
-    //     }>
-    //   >();
-    // });
+      type Blocks = InferResultItem<typeof builder>["portableText"];
+
+      type Expected = Array<
+        | SanityContentBlock<
+            | {
+                _key: string;
+                _type: "customMark";
+                options: "yes" | "no";
+              }
+            | {
+                _key: string;
+                _type: "siteLink";
+                type: "internal" | "external";
+              }
+          >
+        | {
+            _type: "superImage";
+            url: string | null;
+            alt: string;
+            caption: string | null;
+          }
+      > | null;
+
+      expectTypeOf<Blocks>().toMatchTypeOf<Expected>();
+    });
 
     it.skip("should accept custom markDefs with a projection fragment", () => {
       // const blocks = q.star.filterByType("product").project((sub) => ({

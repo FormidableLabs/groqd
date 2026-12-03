@@ -15,6 +15,48 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type SuperImage = {
+  _type: "superImage";
+  image: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  alt: string;
+  caption?: string;
+};
+
+export type ProductReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "product";
+};
+
+export type CategoryReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "category";
+};
+
+export type SiteLink = {
+  _type: "siteLink";
+  type?: "internal" | "external" | "static";
+  internal?: ProductReference | CategoryReference;
+  external?: string;
+  static?: "Home" | "Products" | "Categories";
+};
+
 export type CustomMark = {
   _type: "customMark";
   options: "yes" | "no";
@@ -108,13 +150,6 @@ export type SiteSettings = {
   description?: string;
 };
 
-export type SanityImageAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-};
-
 export type ProductImage = {
   _type: "productImage";
   asset?: SanityImageAssetReference;
@@ -123,13 +158,6 @@ export type ProductImage = {
   crop?: SanityImageCrop;
   name: string;
   description?: string;
-};
-
-export type CategoryReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "category";
 };
 
 export type VariantReference = {
@@ -147,24 +175,40 @@ export type Product = {
   _rev: string;
   name: string;
   description?: Description;
-  customPortableText?: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<
-      {
+  customPortableText?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          | "normal"
+          | "h1"
+          | "h2"
+          | "h3"
+          | "h4"
+          | "h5"
+          | "h6"
+          | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<
+          | ({
+              _key: string;
+            } & CustomMark)
+          | ({
+              _key: string;
+            } & SiteLink)
+        >;
+        level?: number;
+        _type: "block";
         _key: string;
-      } & CustomMark
-    >;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }>;
+      }
+    | ({
+        _key: string;
+      } & SuperImage)
+  >;
   slug: Slug;
   categories?: Array<
     {
@@ -385,6 +429,11 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | SanityImageAssetReference
+  | SuperImage
+  | ProductReference
+  | CategoryReference
+  | SiteLink
   | CustomMark
   | FlavourReference
   | StyleReference
@@ -393,9 +442,7 @@ export type AllSanitySchemaTypes =
   | Slug
   | Style
   | SiteSettings
-  | SanityImageAssetReference
   | ProductImage
-  | CategoryReference
   | VariantReference
   | Product
   | SanityImageCrop
