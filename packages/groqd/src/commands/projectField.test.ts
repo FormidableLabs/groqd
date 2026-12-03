@@ -196,16 +196,17 @@ describe("field (naked projections)", () => {
       });
 
       it("should use the parser on the whole array if one is given", async () => {
-        const qFlavourIds = qVariants
-          .slice(0)
-          .field(
-            "flavour[]",
-            z.array(z.object({ _ref: z.string() })).nullable()
-          );
+        const qFlavourIds = qVariants.slice(0).field(
+          "flavour[]",
+          z
+            .array(z.object({ _ref: z.string() }))
+            .transform((arr) => arr.map((f) => f._ref).join())
+            .nullable()
+        );
 
         const results = await executeBuilder(qFlavourIds, data);
 
-        expect(results).toMatchInlineSnapshot(`["flavour:1","flavour:2"]`);
+        expect(results).toMatchInlineSnapshot(`"flavour:1,flavour:2"`);
       });
     });
   });

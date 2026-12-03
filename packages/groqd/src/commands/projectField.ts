@@ -84,14 +84,27 @@ declare module "../groq-builder" {
     projectNaked: never;
   }
 }
+
+/**
+ * This function should parse the field with the given parser.
+ * If the field is an array, we see if the field string is selecting the array
+ * or the items in the array.
+ * If it is selecting the array directly, we use the parser as is.
+ * If it is not, we assume the parser is for each item in the array.
+ */
 const fieldImplementation: Pick<GroqBuilder, "field"> = {
   field(this: GroqBuilder, fieldName: string, parser?: Parser): GroqBuilder {
     if (this.internal.query) {
       fieldName = "." + fieldName;
     }
 
+    const normalizedParser = normalizeValidationFunction(parser);
+
+    if (fieldName.endsWith("[]"))
+      return this.chain(fieldName, normalizedParser);
+
     // Transparently handle arrays or objects:
-    const arrayParser = maybeArrayParser(normalizeValidationFunction(parser));
+    const arrayParser = maybeArrayParser(normalizedParser);
 
     return this.chain(fieldName, arrayParser);
   },

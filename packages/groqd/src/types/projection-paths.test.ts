@@ -88,6 +88,7 @@ describe("ProjectionPathValue", () => {
       "INVALID"
     >;
   });
+
   it("should return the correct type for simple paths", () => {
     expectTypeOf<ProjectionPathValue<TestObject, "a">>().toEqualTypeOf<"A">();
     expectTypeOf<ProjectionPathValue<TestObject, "b">>().toEqualTypeOf<{
