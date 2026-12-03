@@ -10,7 +10,11 @@ import {
   UndefinedToNull,
 } from "./utils";
 import { TypeMismatchError } from "./type-mismatch-error";
-import { Parser, ParserWithWidenedInput } from "./parser-types";
+import {
+  InferParserOutput,
+  Parser,
+  ParserWithWidenedInput,
+} from "./parser-types";
 import { QueryConfig } from "./query-config";
 import {
   ConditionalKey,
@@ -75,6 +79,8 @@ type ExtractSpreadOperator<TResultItem, TProjectionMap> =
     ? TResultItem
     : TProjectionMap extends { "...": Parser<TResultItem, infer TOutput> }
     ? TOutput
+    : TProjectionMap extends { "...": Parser }
+    ? InferParserOutput<TProjectionMap["..."]>
     : Empty;
 
 type ExtractProjectionResultFields<

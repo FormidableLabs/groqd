@@ -10,6 +10,7 @@ import { mock } from "../tests/mocks/nextjs-sanity-fe-mocks";
 import { executeBuilder } from "../tests/mocks/executeQuery";
 import { currencyFormat } from "../tests/utils";
 import { InferResultItem, InferResultType } from "../groq-builder";
+import { Simplify } from "type-fest";
 
 const q = createGroqBuilderLite<SchemaConfig>({ indent: "" });
 
@@ -889,103 +890,103 @@ describe("project (object projections)", () => {
           name: string;
           msrp: number;
           price: number;
-        };
+        }[];
         expectTypeOf<Actual>().toEqualTypeOf<Expected>();
       });
 
-      // it("a parser is created", () => {
-      //   expect(qEllipsisWithParser.parser).not.toBeNull();
-      // });
-      //
-      // it("executes correctly", async () => {
-      //   const results = await executeBuilder(qEllipsisWithParser, data);
-      //   expect(results).toEqual(
-      //     data.variants.map((variant) => ({
-      //       name: variant.name,
-      //       msrp: variant.msrp,
-      //       price: variant.price,
-      //     }))
-      //   );
-      // });
-      //
-      // it("should throw when the data doesn't match", async () => {
-      //   const invalidData = [
-      //     ...data.datalake,
-      //     mock.variant({
-      //       // @ts-expect-error ---
-      //       msrp: "INVALID",
-      //     }),
-      //   ];
-      //
-      //   await expect(() =>
-      //     executeBuilder(qEllipsisWithParser, { datalake: invalidData })
-      //   ).rejects.toThrowErrorMatchingInlineSnapshot(`
-      //     [ValidationErrors: 1 Parsing Error:
-      //     result[5].msrp: Expected number, received string]
-      //   `);
-      // });
+      it("a parser is created", () => {
+        expect(qEllipsisWithParser.parser).not.toBeNull();
+      });
+
+      it("executes correctly", async () => {
+        const results = await executeBuilder(qEllipsisWithParser, data);
+        expect(results).toEqual(
+          data.variants.map((variant) => ({
+            name: variant.name,
+            msrp: variant.msrp,
+            price: variant.price,
+          }))
+        );
+      });
+
+      it("should throw when the data doesn't match", async () => {
+        const invalidData = [
+          ...data.datalake,
+          mock.variant({
+            // @ts-expect-error ---
+            msrp: "INVALID",
+          }),
+        ];
+
+        await expect(() =>
+          executeBuilder(qEllipsisWithParser, { datalake: invalidData })
+        ).rejects.toThrowErrorMatchingInlineSnapshot(`
+          [ValidationErrors: 1 Parsing Error:
+          result[5].msrp: Expected number, received string]
+        `);
+      });
     });
 
-    // describe("when other fields have parsers", () => {
-    //   const qEllipsis = qVariants.project((sub) => ({
-    //     "...": true,
-    //     VALIDATED: sub.field("name", z.string().toUpperCase()),
-    //   }));
-    //
-    //   it("query should be correct", () => {
-    //     expect(qEllipsis.query).toMatchInlineSnapshot(
-    //       `"*[_type == "variant"] { ..., "VALIDATED": name }"`
-    //     );
-    //   });
-    //
-    //   it("types should be correct", () => {
-    //     expectTypeOf<InferResultType<typeof qEllipsis>>().toEqualTypeOf<
-    //       Array<
-    //         Simplify<
-    //           SanitySchema.Variant & {
-    //             VALIDATED: string;
-    //           }
-    //         >
-    //       >
-    //     >();
-    //   });
-    //
-    //   it("should include runtime parsing", () => {
-    //     expect(qEllipsis.parser).not.toBeNull();
-    //   });
-    //
-    //   it("should execute correctly", async () => {
-    //     const results = await executeBuilder(qEllipsis, data);
-    //     expect(results).toEqual(
-    //       data.variants.map((variant) => ({
-    //         ...variant,
-    //         VALIDATED: variant.name.toUpperCase(),
-    //       }))
-    //     );
-    //   });
-    // });
-    //
-    // describe("when fields are overridden", () => {
-    //   const overridden = qVariants.project((sub) => ({
-    //     "...": true,
-    //     style: sub.field("style[]").deref(),
-    //   }));
-    //
-    //   type Item = InferResultItem<typeof overridden>;
-    //
-    //   it("normal properties get passed through", () => {
-    //     // Properties like flavour should be included by "...":
-    //     expectTypeOf<Item["flavour"]>().toEqualTypeOf<
-    //       SanitySchema.Variant["flavour"]
-    //     >();
-    //   });
-    //   it("the overridden properties are correctly typed", () => {
-    //     type StyleReferences = SanitySchema.Variant["style"];
-    //     expectTypeOf<Item["style"]>().not.toEqualTypeOf<StyleReferences>();
-    //
-    //     type OverriddenStyle = SanitySchema.Style[] | null;
-    //     expectTypeOf<Item["style"]>().toEqualTypeOf<OverriddenStyle>();
-    //   });
-    // });
+    describe("when other fields have parsers", () => {
+      const qEllipsis = qVariants.project((sub) => ({
+        "...": true,
+        VALIDATED: sub.field("name", z.string().toUpperCase()),
+      }));
+
+      it("query should be correct", () => {
+        expect(qEllipsis.query).toMatchInlineSnapshot(
+          `"*[_type == "variant"] { ..., "VALIDATED": name }"`
+        );
+      });
+
+      it("types should be correct", () => {
+        expectTypeOf<InferResultType<typeof qEllipsis>>().toEqualTypeOf<
+          Array<
+            Simplify<
+              SanitySchema.Variant & {
+                VALIDATED: string;
+              }
+            >
+          >
+        >();
+      });
+
+      it("should include runtime parsing", () => {
+        expect(qEllipsis.parser).not.toBeNull();
+      });
+
+      it("should execute correctly", async () => {
+        const results = await executeBuilder(qEllipsis, data);
+        expect(results).toEqual(
+          data.variants.map((variant) => ({
+            ...variant,
+            VALIDATED: variant.name.toUpperCase(),
+          }))
+        );
+      });
+    });
+
+    describe("when fields are overridden", () => {
+      const overridden = qVariants.project((sub) => ({
+        "...": true,
+        style: sub.field("style[]").deref(),
+      }));
+
+      type Item = InferResultItem<typeof overridden>;
+
+      it("normal properties get passed through", () => {
+        // Properties like flavour should be included by "...":
+        expectTypeOf<Item["flavour"]>().toEqualTypeOf<
+          SanitySchema.Variant["flavour"]
+        >();
+      });
+      it("the overridden properties are correctly typed", () => {
+        type StyleReferences = SanitySchema.Variant["style"];
+        expectTypeOf<Item["style"]>().not.toEqualTypeOf<StyleReferences>();
+
+        type OverriddenStyle = SanitySchema.Style[] | null;
+        expectTypeOf<Item["style"]>().toEqualTypeOf<OverriddenStyle>();
+      });
+    });
   });
 });
