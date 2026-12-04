@@ -1,6 +1,10 @@
 import { describe, expectTypeOf, it } from "vitest";
 import { SanitySchema } from "../tests/schemas/nextjs-sanity-fe";
-import { Slug } from "../tests/schemas/nextjs-sanity-fe.sanity-typegen";
+import {
+  CategoryReference,
+  ProductReference,
+  Slug,
+} from "../tests/schemas/nextjs-sanity-fe.sanity-typegen";
 import {
   ProjectionPathEntries,
   ProjectionPathEntriesByType,
@@ -88,6 +92,7 @@ describe("ProjectionPathValue", () => {
       "INVALID"
     >;
   });
+
   it("should return the correct type for simple paths", () => {
     expectTypeOf<ProjectionPathValue<TestObject, "a">>().toEqualTypeOf<"A">();
     expectTypeOf<ProjectionPathValue<TestObject, "b">>().toEqualTypeOf<{
@@ -254,17 +259,20 @@ describe("ProjectionPathEntries", () => {
   });
 
   describe("built-in types should not be deeply parsed", () => {
-    type Block = SanitySchema.Description[number];
+    type DefaultBlock = SanitySchema.Description[number];
+    type CustomBlock = NonNullable<
+      SanitySchema.Product["customPortableText"]
+    >[number];
     type Reference = NonNullable<SanitySchema.Variant["flavour"]>[number];
     type Example = {
-      blocks: Block[];
+      blocks: DefaultBlock[];
       ref: Reference;
       optionalRef?: Reference;
       deep: { foo: "bar" };
     };
     it("should not show deep results for built-in types", () => {
       expectTypeOf<ProjectionPathEntries<Example>>().toEqualTypeOf<{
-        "blocks[]": Block[];
+        "blocks[]": DefaultBlock[];
         ref: Reference;
         optionalRef: Reference | null;
         deep: Example["deep"];
@@ -272,20 +280,20 @@ describe("ProjectionPathEntries", () => {
       }>();
     });
     describe("when at the top level", () => {
-      it("should show deep results for a 'block'", () => {
-        type Actual = ProjectionPathEntries<Block>;
+      it("should show deep results for a default 'block'", () => {
+        type Actual = ProjectionPathEntries<DefaultBlock>;
         type Expected = {
           _type: "block";
           _key: string;
-          style: UndefinedToNull<Block["style"]>;
-          level: UndefinedToNull<Block["level"]>;
-          listItem: UndefinedToNull<Block["listItem"]>;
-          "children[]": UndefinedToNull<Block["children"]>;
+          style: UndefinedToNull<DefaultBlock["style"]>;
+          level: UndefinedToNull<DefaultBlock["level"]>;
+          listItem: UndefinedToNull<DefaultBlock["listItem"]>;
+          "children[]": UndefinedToNull<DefaultBlock["children"]>;
           "children[]._type": null | Array<"span">;
           "children[]._key": null | Array<string>;
           "children[].text": null | Array<string | null>;
           "children[].marks[]": null | Array<string[] | null>;
-          "markDefs[]": UndefinedToNull<Block["markDefs"]>;
+          "markDefs[]": UndefinedToNull<DefaultBlock["markDefs"]>;
           "markDefs[]._type": null | Array<"link">;
           "markDefs[]._key": null | Array<string>;
           "markDefs[].href": null | Array<string | null>;
@@ -293,6 +301,79 @@ describe("ProjectionPathEntries", () => {
 
         expectTypeOf<Actual>().toEqualTypeOf<Expected>();
       });
+
+      it("should show deep results for custom markDefs", () => {
+        type ActualBlock = ProjectionPathEntries<
+          Extract<CustomBlock, { _type: "block" }>
+        >;
+        type ExpectedBlock = {
+          _type: "block";
+          _key: string;
+          style: UndefinedToNull<DefaultBlock["style"]>;
+          level: UndefinedToNull<DefaultBlock["level"]>;
+          listItem: UndefinedToNull<DefaultBlock["listItem"]>;
+          "children[]": UndefinedToNull<DefaultBlock["children"]>;
+          "children[]._type": null | Array<"span">;
+          "children[]._key": null | Array<string>;
+          "children[].text": null | Array<string | null>;
+          "children[].marks[]": null | Array<string[] | null>;
+          "markDefs[]": Array<
+            | ({ _key: string } & SanitySchema.CustomMark)
+            | ({ _key: string } & SanitySchema.SiteLink)
+          > | null;
+          "markDefs[]._type": ("customMark"[] & "siteLink"[]) | null;
+          "markDefs[]._key": null | Array<string>;
+          "markDefs[].options": null | Array<"yes" | "no">;
+          "markDefs[].type": null | Array<
+            "internal" | "external" | "static" | null
+          >;
+          "markDefs[].internal": null | Array<
+            ProductReference | CategoryReference | null
+          >;
+          "markDefs[].external": null | Array<string | null>;
+          "markDefs[].static": null | Array<
+            "Home" | "Products" | "Categories" | null
+          >;
+        };
+
+        expectTypeOf<ActualBlock>().toEqualTypeOf<ExpectedBlock>();
+      });
+
+      it("should show deep results for custom blocks", () => {
+        type ActualSuperImageBlock = ProjectionPathEntries<
+          Extract<CustomBlock, { _type: "superImage" }>
+        >;
+        type ExpectedSuperImageBlock = {
+          _key: string;
+          _type: "superImage";
+          image: {
+            asset?: SanitySchema.SanityImageAssetReference | undefined;
+            media?: unknown;
+            hotspot?: SanitySchema.SanityImageHotspot | undefined;
+            crop?: SanitySchema.SanityImageCrop | undefined;
+            _type: "image";
+          };
+          "image._type": "image";
+          "image.asset": SanitySchema.SanityImageAssetReference | null;
+          "image.hotspot": SanitySchema.SanityImageHotspot | null;
+          "image.hotspot._type": "sanity.imageHotspot" | null;
+          "image.hotspot.x": number | null;
+          "image.hotspot.y": number | null;
+          "image.hotspot.height": number | null;
+          "image.hotspot.width": number | null;
+          "image.crop": SanitySchema.SanityImageCrop | null;
+          "image.crop._type": "sanity.imageCrop" | null;
+          "image.crop.top": number | null;
+          "image.crop.bottom": number | null;
+          "image.crop.left": number | null;
+          "image.crop.right": number | null;
+          alt: string;
+          caption: string | null;
+        };
+
+        expectTypeOf<ActualSuperImageBlock>().toEqualTypeOf<ExpectedSuperImageBlock>();
+      });
+
       it("should show deep results for a 'reference'", () => {
         type Actual = ProjectionPathEntries<Reference>;
         type Expected = {
