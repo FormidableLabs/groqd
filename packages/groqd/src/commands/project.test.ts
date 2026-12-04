@@ -884,7 +884,7 @@ describe("project (object projections)", () => {
         price: z.number(),
       });
 
-      it.only("should infer the right type", () => {
+      it("should infer the right type", () => {
         type Actual = InferResultType<typeof qEllipsisWithParser>;
         type Expected = {
           name: string;
