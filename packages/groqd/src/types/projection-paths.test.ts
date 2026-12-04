@@ -1,6 +1,10 @@
 import { describe, expectTypeOf, it } from "vitest";
 import { SanitySchema } from "../tests/schemas/nextjs-sanity-fe";
-import { Slug } from "../tests/schemas/nextjs-sanity-fe.sanity-typegen";
+import {
+  CategoryReference,
+  ProductReference,
+  Slug,
+} from "../tests/schemas/nextjs-sanity-fe.sanity-typegen";
 import {
   ProjectionPathEntries,
   ProjectionPathEntriesByType,
@@ -299,8 +303,10 @@ describe("ProjectionPathEntries", () => {
       });
 
       it("should show deep results for custom markDefs", () => {
-        type Actual = ProjectionPathEntries<CustomBlock>;
-        type Expected = {
+        type ActualBlock = ProjectionPathEntries<
+          Extract<CustomBlock, { _type: "block" }>
+        >;
+        type ExpectedBlock = {
           _type: "block";
           _key: string;
           style: UndefinedToNull<DefaultBlock["style"]>;
@@ -312,14 +318,25 @@ describe("ProjectionPathEntries", () => {
           "children[].text": null | Array<string | null>;
           "children[].marks[]": null | Array<string[] | null>;
           "markDefs[]": Array<
-            { _key: string } & SanitySchema.CustomMark
+            | ({ _key: string } & SanitySchema.CustomMark)
+            | ({ _key: string } & SanitySchema.SiteLink)
           > | null;
-          "markDefs[]._type": null | Array<"customMark">;
+          "markDefs[]._type": ("customMark"[] & "siteLink"[]) | null;
           "markDefs[]._key": null | Array<string>;
           "markDefs[].options": null | Array<"yes" | "no">;
+          "markDefs[].type": null | Array<
+            "internal" | "external" | "static" | null
+          >;
+          "markDefs[].internal": null | Array<
+            ProductReference | CategoryReference | null
+          >;
+          "markDefs[].external": null | Array<string | null>;
+          "markDefs[].static": null | Array<
+            "Home" | "Products" | "Categories" | null
+          >;
         };
 
-        expectTypeOf<Actual>().toEqualTypeOf<Expected>();
+        expectTypeOf<ActualBlock>().toEqualTypeOf<ExpectedBlock>();
       });
 
       it("should show deep results for a 'reference'", () => {
