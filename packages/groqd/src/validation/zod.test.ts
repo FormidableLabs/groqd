@@ -233,15 +233,73 @@ describe("with z", () => {
           qWithZod.contentBlocks().nullable()
         ),
       }));
-      type Blocks = InferResultItem<typeof result>;
-      type Description = Blocks["description"];
-      expectTypeOf<Description>().toEqualTypeOf<null | SanityContentBlocks>();
+      type Result = InferResultItem<typeof result>;
+      type Blocks = Result["description"];
+      expectTypeOf<Blocks>().toEqualTypeOf<null | SanityContentBlocks>();
     });
 
-    it("should accept a custom parser for markDefs", () => {
+    it("should parse each item in the block array as a content block even with markDefs", () => {
+      const result = q.star.filterByType("product").project((sub) => ({
+        withCustomMarkDefs: sub.field(
+          "withCustomMarkDefs[]",
+          qWithZod.contentBlocks().nullable()
+        ),
+      }));
+      type Result = InferResultItem<typeof result>;
+      type Blocks = Result["withCustomMarkDefs"];
+      expectTypeOf<Blocks>().toEqualTypeOf<null | Array<SanityContentBlock>>();
+    });
+
+    it("should accept a parser for custom markDefs", () => {
+      const result = q.star.filterByType("product").project((sub) => ({
+        withCustomMarkDefs: sub.field(
+          "withCustomMarkDefs[]",
+          qWithZod
+            .contentBlocks({
+              markDefs: z.union([
+                z.object({
+                  _type: z.literal("customMark"),
+                  _key: z.string(),
+                  options: z.union([z.literal("yes"), z.literal("no")]),
+                }),
+                z.object({
+                  _key: z.string(),
+                  _type: z.literal("siteLink"),
+                  type: z
+                    .union([
+                      z.literal("internal"),
+                      z.literal("external"),
+                      z.literal("static"),
+                    ])
+                    .optional(),
+                }),
+              ]),
+            })
+            .nullable()
+        ),
+      }));
+      type Result = InferResultItem<typeof result>;
+      type Blocks = Result["withCustomMarkDefs"];
+      expectTypeOf<Blocks>().toEqualTypeOf<null | Array<
+        SanityContentBlock<
+          | {
+              _type: "customMark";
+              _key: string;
+              options: "yes" | "no";
+            }
+          | {
+              _type: "siteLink";
+              _key: string;
+              type?: "internal" | "external" | "static";
+            }
+        >
+      >>();
+    });
+
+    it("should be usable with conditionals and ellipsis to parse custom blocks and markDefs", () => {
       const builder = qWithZod.star.filterByType("product").project((sub) => ({
         portableText: sub
-          .field("customPortableText[]")
+          .field("withExtraBlocks[]")
           .project((desc) => ({
             ...desc.conditionalByType({
               block: {
@@ -261,6 +319,7 @@ describe("with z", () => {
                       type: qWithZod.union([
                         qWithZod.literal("internal"),
                         qWithZod.literal("external"),
+                        qWithZod.literal("static"),
                       ]),
                     }),
                   ]),
@@ -290,7 +349,7 @@ describe("with z", () => {
             | {
                 _key: string;
                 _type: "siteLink";
-                type: "internal" | "external";
+                type: "internal" | "external" | "static";
               }
           >
         | {

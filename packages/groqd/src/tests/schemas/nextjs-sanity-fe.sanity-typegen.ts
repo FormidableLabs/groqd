@@ -175,7 +175,28 @@ export type Product = {
   _rev: string;
   name: string;
   description?: Description;
-  customPortableText?: Array<
+  withCustomMarkDefs?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<
+      | ({
+          _key: string;
+        } & CustomMark)
+      | ({
+          _key: string;
+        } & SiteLink)
+    >;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  withExtraBlocks?: Array<
     | {
         children?: Array<{
           marks?: Array<string>;
