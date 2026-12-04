@@ -339,6 +339,41 @@ describe("ProjectionPathEntries", () => {
         expectTypeOf<ActualBlock>().toEqualTypeOf<ExpectedBlock>();
       });
 
+      it("should show deep results for custom blocks", () => {
+        type ActualSuperImageBlock = ProjectionPathEntries<
+          Extract<CustomBlock, { _type: "superImage" }>
+        >;
+        type ExpectedSuperImageBlock = {
+          _key: string;
+          _type: "superImage";
+          image: {
+            asset?: SanitySchema.SanityImageAssetReference | undefined;
+            media?: unknown;
+            hotspot?: SanitySchema.SanityImageHotspot | undefined;
+            crop?: SanitySchema.SanityImageCrop | undefined;
+            _type: "image";
+          };
+          "image._type": "image";
+          "image.asset": SanitySchema.SanityImageAssetReference | null;
+          "image.hotspot": SanitySchema.SanityImageHotspot | null;
+          "image.hotspot._type": "sanity.imageHotspot" | null;
+          "image.hotspot.x": number | null;
+          "image.hotspot.y": number | null;
+          "image.hotspot.height": number | null;
+          "image.hotspot.width": number | null;
+          "image.crop": SanitySchema.SanityImageCrop | null;
+          "image.crop._type": "sanity.imageCrop" | null;
+          "image.crop.top": number | null;
+          "image.crop.bottom": number | null;
+          "image.crop.left": number | null;
+          "image.crop.right": number | null;
+          alt: string;
+          caption: string | null;
+        };
+
+        expectTypeOf<ActualSuperImageBlock>().toEqualTypeOf<ExpectedSuperImageBlock>();
+      });
+
       it("should show deep results for a 'reference'", () => {
         type Actual = ProjectionPathEntries<Reference>;
         type Expected = {
