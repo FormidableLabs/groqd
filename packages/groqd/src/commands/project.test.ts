@@ -836,44 +836,44 @@ describe("project (object projections)", () => {
   });
 
   describe("ellipsis ... operator", () => {
-    // describe("when set to 'true'", () => {
-    //   const qEllipsis = qVariants.project((sub) => ({
-    //     "...": true,
-    //     OTHER: sub.field("name"),
-    //   }));
-    //
-    //   it("query should be correct", () => {
-    //     expect(qEllipsis.query).toMatchInlineSnapshot(
-    //       `"*[_type == "variant"] { ..., "OTHER": name }"`
-    //     );
-    //   });
-    //
-    //   it("types should be correct", () => {
-    //     expectTypeOf<InferResultType<typeof qEllipsis>>().toEqualTypeOf<
-    //       Array<
-    //         Simplify<
-    //           SanitySchema.Variant & {
-    //             OTHER: string;
-    //           }
-    //         >
-    //       >
-    //     >();
-    //   });
-    //
-    //   it("should not need to introduce runtime parsing", () => {
-    //     expect(qEllipsis.parser).toBeNull();
-    //   });
-    //
-    //   it("should execute correctly", async () => {
-    //     const results = await executeBuilder(qEllipsis, data);
-    //     expect(results).toEqual(
-    //       data.variants.map((variant) => ({
-    //         ...variant,
-    //         OTHER: variant.name,
-    //       }))
-    //     );
-    //   });
-    // });
+    describe("when set to 'true'", () => {
+      const qEllipsis = qVariants.project((sub) => ({
+        "...": true,
+        OTHER: sub.field("name"),
+      }));
+
+      it("query should be correct", () => {
+        expect(qEllipsis.query).toMatchInlineSnapshot(
+          `"*[_type == "variant"] { ..., "OTHER": name }"`
+        );
+      });
+
+      it("types should be correct", () => {
+        expectTypeOf<InferResultType<typeof qEllipsis>>().toEqualTypeOf<
+          Array<
+            Simplify<
+              SanitySchema.Variant & {
+                OTHER: string;
+              }
+            >
+          >
+        >();
+      });
+
+      it("should not need to introduce runtime parsing", () => {
+        expect(qEllipsis.parser).toBeNull();
+      });
+
+      it("should execute correctly", async () => {
+        const results = await executeBuilder(qEllipsis, data);
+        expect(results).toEqual(
+          data.variants.map((variant) => ({
+            ...variant,
+            OTHER: variant.name,
+          }))
+        );
+      });
+    });
 
     describe("when set to a parser", () => {
       const qEllipsisWithParser = qVariants.project({
