@@ -1,5 +1,5 @@
 import { defineConfig } from "sanity";
-import { deskTool } from "sanity/desk";
+import { structureTool } from "sanity/structure";
 import { visionTool } from "@sanity/vision";
 import { groqdPlaygroundTool } from "groqd-playground";
 
@@ -10,7 +10,7 @@ export default defineConfig({
   projectId: process.env.SANITY_STUDIO_PROJECT_ID || "",
   dataset: process.env.SANITY_STUDIO_DATASET || "production",
 
-  plugins: [deskTool(), visionTool(), groqdPlaygroundTool({})],
+  plugins: [structureTool(), visionTool(), groqdPlaygroundTool({})],
 
   schema: {
     types: [],

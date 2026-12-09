@@ -7,13 +7,13 @@
     "dev": "sanity dev"
   },
   "dependencies": {
-    "@sanity/vision": "^3.0.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-is": "^18.2.0",
-    "sanity": "^3.15.0",
-    "styled-components": "^5.2.0",
-    "groqd-playground": "*"
+    "@sanity/vision": "^7.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-is": "^19.3.1",
+    "sanity": "^7.1.0",
+    "styled-components": "^6.7.0",
+    "groqd-playground": "workspace:*"
   },
   "devDependencies": {
     "@sanity/eslint-config-studio": "^2.0.1",
@@ -21,6 +21,6 @@
     "@types/styled-components": "^5.1.26",
     "eslint": "^8.6.0",
     "prettier": "^2.8.7",
-    "typescript": "^4.0.0"
+    "typescript": "^6.0.3"
   }
 }

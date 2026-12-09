@@ -17,7 +17,7 @@ import {
 import { z } from "zod";
 import * as q from "groqd";
 import has from "lodash.has";
-import { BaseQuery } from "groqd/src/baseQuery";
+import { BaseQuery } from "groqd";
 import Split from "@uiw/react-split";
 import { PlayIcon, ResetIcon } from "@sanity/icons";
 import { GroqdPlaygroundProps } from "../types";

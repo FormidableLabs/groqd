@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import { styled } from "styled-components";
 import { Box, Stack } from "@sanity/ui";
 
 export const Root = styled(Box)`
