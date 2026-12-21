@@ -49,7 +49,9 @@ describe("asCombined", () => {
       | "description"
       | "images"
     >();
-    expectTypeOf<ProductOnly>().toEqualTypeOf<"categories" | "variants">();
+    expectTypeOf<ProductOnly>().toEqualTypeOf<
+      "categories" | "variants" | "customPortableText"
+    >();
     expectTypeOf<VariantOnly>().toEqualTypeOf<
       "id" | "msrp" | "price" | "flavour" | "style"
     >();
@@ -90,39 +92,6 @@ describe("asCombined", () => {
           "_type": "product",
           "categories": [
             {
-              "_key": "reference:key:1",
-              "_ref": "category:1",
-              "_type": "reference",
-            },
-            {
-              "_key": "reference:key:2",
-              "_ref": "category:2",
-              "_type": "reference",
-            },
-          ],
-          "flavour": null,
-          "name": "Product 0",
-          "price": null,
-          "slug": "slug:product:1",
-          "style": null,
-          "variants": [
-            {
-              "_key": "reference:key:3",
-              "_ref": "variant:1",
-              "_type": "reference",
-            },
-            {
-              "_key": "reference:key:4",
-              "_ref": "variant:2",
-              "_type": "reference",
-            },
-          ],
-        },
-        {
-          "_id": "product:2",
-          "_type": "product",
-          "categories": [
-            {
               "_key": "reference:key:5",
               "_ref": "category:1",
               "_type": "reference",
@@ -134,9 +103,9 @@ describe("asCombined", () => {
             },
           ],
           "flavour": null,
-          "name": "Product 1",
+          "name": "Product 0",
           "price": null,
-          "slug": "slug:product:2",
+          "slug": "slug:product:1",
           "style": null,
           "variants": [
             {
@@ -152,10 +121,54 @@ describe("asCombined", () => {
           ],
         },
         {
+          "_id": "product:2",
+          "_type": "product",
+          "categories": [
+            {
+              "_key": "reference:key:9",
+              "_ref": "category:1",
+              "_type": "reference",
+            },
+            {
+              "_key": "reference:key:10",
+              "_ref": "category:2",
+              "_type": "reference",
+            },
+          ],
+          "flavour": null,
+          "name": "Product 1",
+          "price": null,
+          "slug": "slug:product:2",
+          "style": null,
+          "variants": [
+            {
+              "_key": "reference:key:11",
+              "_ref": "variant:1",
+              "_type": "reference",
+            },
+            {
+              "_key": "reference:key:12",
+              "_ref": "variant:2",
+              "_type": "reference",
+            },
+          ],
+        },
+        {
           "_id": "variant:1",
           "_type": "variant",
           "categories": null,
-          "flavour": [],
+          "flavour": [
+            {
+              "_key": "reference:key:1",
+              "_ref": "flavour:1",
+              "_type": "reference",
+            },
+            {
+              "_key": "reference:key:2",
+              "_ref": "flavour:2",
+              "_type": "reference",
+            },
+          ],
           "name": "Variant 0",
           "price": 0,
           "slug": "slug:variant:1",
@@ -166,7 +179,18 @@ describe("asCombined", () => {
           "_id": "variant:2",
           "_type": "variant",
           "categories": null,
-          "flavour": [],
+          "flavour": [
+            {
+              "_key": "reference:key:3",
+              "_ref": "flavour:1",
+              "_type": "reference",
+            },
+            {
+              "_key": "reference:key:4",
+              "_ref": "flavour:2",
+              "_type": "reference",
+            },
+          ],
           "name": "Variant 1",
           "price": 0,
           "slug": "slug:variant:2",

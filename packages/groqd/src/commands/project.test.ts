@@ -1,5 +1,4 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { Simplify } from "type-fest";
 import { createGroqBuilderLite } from "../index";
 import {
   SanitySchema,
@@ -11,6 +10,7 @@ import { mock } from "../tests/mocks/nextjs-sanity-fe-mocks";
 import { executeBuilder } from "../tests/mocks/executeQuery";
 import { currencyFormat } from "../tests/utils";
 import { InferResultItem, InferResultType } from "../groq-builder";
+import { Simplify } from "type-fest";
 
 const q = createGroqBuilderLite<SchemaConfig>({ indent: "" });
 
@@ -508,7 +508,7 @@ describe("project (object projections)", () => {
         Array<{
           name: string;
           slug: string;
-          images: Array<string | null> | null;
+          images: string[] | null;
         }>
       >();
     });
@@ -882,6 +882,16 @@ describe("project (object projections)", () => {
           msrp: z.number(),
         }),
         price: z.number(),
+      });
+
+      it("should infer the right type", () => {
+        type Actual = InferResultType<typeof qEllipsisWithParser>;
+        type Expected = {
+          name: string;
+          msrp: number;
+          price: number;
+        }[];
+        expectTypeOf<Actual>().toEqualTypeOf<Expected>();
       });
 
       it("a parser is created", () => {

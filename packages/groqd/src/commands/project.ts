@@ -21,8 +21,8 @@ import {
   GroqBuilderBase,
   GroqBuilderRoot,
   GroqBuilderSubquery,
+  isGroqBuilder,
 } from "../groq-builder";
-import { isGroqBuilder } from "../groq-builder";
 import { ConfigCreateNestedScope } from "../types/query-config";
 
 /* eslint-disable @typescript-eslint/no-empty-interface */

@@ -3,6 +3,7 @@ import {
   ReferenceTo,
   SanitySchema,
 } from "../schemas/nextjs-sanity-fe";
+import { undefined } from "zod";
 
 export class MockFactory {
   // Common helpers:
@@ -59,6 +60,7 @@ export class MockFactory {
       categories: [],
       images: [],
       description: [],
+      customPortableText: [],
       ...data,
     } satisfies Required<SanitySchema.Product>;
   }
@@ -107,10 +109,19 @@ export class MockFactory {
       asset: this.reference({ _id: "mock-image-id" }),
       hotspot: {
         _type: "sanity.imageHotspot",
+        x: 0,
+        y: 0,
+        height: 0,
+        width: 0,
       },
       crop: {
         _type: "sanity.imageCrop",
+        top: 0,
+        bottom: 0,
+        left: 0,
+        right: 0,
       },
+      media: undefined,
       ...data,
     } satisfies Required<SanitySchema.ProductImage>;
   }
@@ -151,9 +162,7 @@ export class MockFactory {
       _key: "",
       children: [{ _type: "span", _key: "", text: "", marks: [] }],
       markDefs: [],
-      style: undefined,
-      listItem: undefined,
-      level: undefined,
+      style: "normal",
       ...data,
     };
   }
@@ -161,6 +170,7 @@ export class MockFactory {
   // Entire datasets:
   generateSeedData(data: {
     categories?: SanitySchema.Category[];
+    flavours?: SanitySchema.Flavour[];
     variants?: SanitySchema.Variant[];
     products?: SanitySchema.Product[];
     extraData?: Array<object>;
@@ -170,20 +180,32 @@ export class MockFactory {
       categories = this.array(2, (i) =>
         this.category({ name: `Category ${i}` })
       ),
-      variants = this.array(2, (i) => this.variant({ name: `Variant ${i}` })),
+      flavours = this.array(2, (i) => this.flavour({ name: `Flavour ${i}` })),
+      variants = this.array(2, (i) =>
+        this.variant({
+          name: `Variant ${i}`,
+          flavour: flavours.map((f) => this.reference(f)),
+        })
+      ),
       products = this.array(2, (i) =>
         this.product({
           name: `Product ${i}`,
           categories: categories.map((c) => this.reference(c)),
-          variants: variants.map((c) => this.reference(c)),
+          variants: variants.map((v) => this.reference(v)),
         })
       ),
       extraData = [],
     } = data;
 
-    const datalake = [...products, ...categories, ...variants, ...extraData];
+    const datalake = [
+      ...products,
+      ...categories,
+      ...variants,
+      ...flavours,
+      ...extraData,
+    ];
 
-    return { products, categories, variants, datalake };
+    return { products, categories, variants, flavours, datalake };
   }
 }
 

@@ -1,4 +1,4 @@
-import { expect, describe, it, expectTypeOf } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { createGroqBuilderLite, InferResultItem } from "../index";
 import { SchemaConfig, z } from "../tests/schemas/nextjs-sanity-fe";
 import { mock } from "../tests/mocks/nextjs-sanity-fe-mocks";
@@ -73,6 +73,7 @@ describe("with z", () => {
       `);
     });
   });
+
   describe("q.default helper", () => {
     it('should have a type error if z.string().default("") is used', () => {
       // @ts-expect-error --- The parser for the 'id' field expects the wrong input type
@@ -117,6 +118,7 @@ describe("with z", () => {
       }>();
     });
   });
+
   describe("q.slug helper", () => {
     const qVariantSlugs = qVariants.project({
       SLUG: z.slug("slug"),

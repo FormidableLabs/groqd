@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { mock } from "../tests/mocks/nextjs-sanity-fe-mocks";
-import { SanitySchema, q } from "../tests/schemas/nextjs-sanity-fe";
+import { q, SanitySchema } from "../tests/schemas/nextjs-sanity-fe";
 import { executeBuilder } from "../tests/mocks/executeQuery";
 import { getSubquery } from "../tests/getSubquery";
 import { InferResultItem, InferResultType, z } from "../index";
@@ -12,12 +12,15 @@ describe("field (naked projections)", () => {
   const qId = qVariants.field("id");
   const qImages = qVariants.field("images[]");
   type ImagesArray = NonNullable<SanitySchema.Variant["images"]>;
+  const flavourMocks = mock.array(2, () => mock.flavour({}));
   const data = mock.generateSeedData({
+    flavours: flavourMocks,
     variants: mock.array(5, (i) =>
       mock.variant({
         name: `Variant ${i}`,
         price: 55 + i,
         msrp: 55 + i,
+        flavour: flavourMocks.map((f) => mock.reference(f)),
       })
     ),
   });
@@ -179,6 +182,7 @@ describe("field (naked projections)", () => {
           ]
         `);
       });
+
       it("should throw for invalid values", () => {
         expect(qPrices.parse([55, 56])).toEqual([55, 56]);
         expect(qPrices.parse(56)).toEqual(56);
@@ -189,6 +193,20 @@ describe("field (naked projections)", () => {
           [ValidationErrors: 1 Parsing Error:
           result[1]: Expected number, received string]
         `);
+      });
+
+      it("should use the parser on the whole array if one is given", async () => {
+        const qFlavourIds = qVariants.slice(0).field(
+          "flavour[]",
+          z
+            .array(z.object({ _ref: z.string() }))
+            .transform((arr) => arr.map((f) => f._ref).join())
+            .nullable()
+        );
+
+        const results = await executeBuilder(qFlavourIds, data);
+
+        expect(results).toMatchInlineSnapshot(`"flavour:1,flavour:2"`);
       });
     });
   });

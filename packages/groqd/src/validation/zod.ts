@@ -13,6 +13,8 @@ const zodPrimitives = pick(z, [
   "union",
   "array",
   "object",
+  "any",
+  "enum",
 ]);
 
 const zodExtras = {
