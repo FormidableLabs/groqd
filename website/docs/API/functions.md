@@ -79,17 +79,3 @@ q.star.filterByType("storefront").project(sub => ({
   isInDeliveryZone: sub.raw<boolean>("geo::contains(deliveryZone, $currentLocation)")
 }))
 ```
-
-## `.contentBlock(markDefs?)` and `.contentBlocks(markDefs?)`
-
-The content block helpers are useful for parsing portable text.
-
-```ts
-q.star.filterByType("product").project(sub => ({
-  //Parses the description as regular content blocks
-  description: sub.field("description[]", q.contentBlocks())
-}))
-```
-
-The markDefs argument allows you to pass in a custom parser. This parser will be applied to
-markDefs found in the blocks.
