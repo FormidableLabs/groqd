@@ -1,4 +1,5 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
+import { z } from "zod";
 import {
   GroqBuilderBase,
   IGroqBuilder,
@@ -223,5 +224,46 @@ describe("conditionalByType", () => {
       }
     `
     );
+  });
+
+  describe("mixed plain projection and parsed conditions", () => {
+    const qMixed = q.star.project((qEach) => ({
+      ...qEach.conditionalByType({
+        // A plain projection, without any validation:
+        variant: { name: true, price: true },
+        // A projection with validation, which activates the conditional parser:
+        product: (qProduct) => ({
+          name: qProduct.field("name", z.string()),
+          slug: qProduct.field("slug.current", z.string()),
+        }),
+      }),
+    }));
+
+    it("should keep the fields of a plain projection branch", async () => {
+      const res = await executeBuilder(qMixed, data);
+
+      expect(res.find((item) => item._type === "variant"))
+        .toMatchInlineSnapshot(`
+        {
+          "_type": "variant",
+          "name": "Variant 0",
+          "price": 0,
+        }
+      `);
+      expect(res.find((item) => item._type === "product"))
+        .toMatchInlineSnapshot(`
+        {
+          "_type": "product",
+          "name": "Name",
+          "slug": "product-slug-0",
+        }
+      `);
+      expect(res.find((item) => item._type === "category"))
+        .toMatchInlineSnapshot(`
+        {
+          "_type": "category",
+        }
+      `);
+    });
   });
 });

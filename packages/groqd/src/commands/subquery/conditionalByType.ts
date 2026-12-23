@@ -96,7 +96,12 @@ GroqBuilderSubquery.implement({
           if (typeParser?.parser) {
             return typeParser.parser(input);
           }
-          if (!typeParser && config?.isExhaustive) {
+          if (typeParser) {
+            // This condition has no parser; the query already returns
+            // the selected fields, so pass them through unmodified.
+            return input;
+          }
+          if (config?.isExhaustive) {
             throw new TypeError(
               `Unexpected _type "${input._type}"; expected one of: ${typeNames}`
             );
